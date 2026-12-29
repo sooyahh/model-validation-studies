@@ -2,17 +2,17 @@
 
 **How much does a result depend on the validation design?** Three studies in Python and R examine grouped cross-validation, changes in audio processing, and the information available at prediction time. The analyses grew out of my Big Data Analysis coursework at Ajou University.
 
-**검증 자료를 어떻게 나누느냐에 따라 더 좋은 모형이 달라질까?** 보스턴 자료에서 행을 무작위로 나누면 스플라인이 20번 모두 앞섰다. 지역 특성 세 가지가 같은 행을 한꺼번에 검증하자 20번 중 2번만 앞섰다.
+**검증 자료를 어떻게 나누느냐에 따라 더 좋은 모형이 달라질까?** 보스턴 자료에서 행을 무작위로 나누면 B-스플라인이 20번 모두 3차 다항식을 이겼다. 지역 특성이 같은 행을 한꺼번에 검증하자 [20번 중 2번만 앞섰다](extrapolation/baseline.md). 그 두 번에는 가장 큰 두 그룹이 같은 검증 폴드에 들어갔다.
 
-[![보스턴 자료의 20회 교차검증. 행 단위에서는 스플라인이 20회, 그룹 단위에서는 2회 더 낮은 평균제곱오차를 냈다.](extrapolation/split-comparison.png)](extrapolation/README.md)
+[![같은 132행을 예측할 때 학습 자료에서 30행 그룹을 제외하면 짧은 거리에서 스플라인의 과대 예측이 줄어든다.](extrapolation/training-group.png)](extrapolation/README.md)
 
-같은 줄의 두 점은 같은 분할에서 얻은 평균제곱오차다. 왼쪽에 있는 점이 더 정확하다. 오른쪽 그림에서 두 모형의 누적 제곱오차 차이 중 **99.0%가 최대 그룹 132행에서 발생했다.** 학습 거리 범위를 벗어난 예측을 빼도 스플라인은 여전히 2번만 앞선다. 반면 그룹 크기를 유지한 채 소속만 99번 섞으면 매번 스플라인이 20번 모두 앞섰다. [오차가 벌어진 구간과 그룹](extrapolation/README.md#오차가-벌어진-곳)
+검은 점은 같은 132행의 거리 구간별 평균 농도다. 왼쪽에서는 두 번째로 큰 30행 그룹을 학습한 스플라인이 짧은 거리에서 농도를 크게 과대 예측한다. 오른쪽처럼 이 그룹을 빼면 스플라인의 평균제곱오차가 0.02078에서 0.01017로 줄었다. 같은 수의 행을 무작위로 뺀 999번에는 순위가 한 번도 바뀌지 않았다. [두 그룹의 영향을 분리한 실험과 중첩 교차검증](extrapolation/README.md)
 
 ## 세 가지 사례
 
 | 분석 | 확인한 결과 | 해석할 때 주의할 점 |
 |---|---|---|
-| [01 · 회귀곡선과 외삽](extrapolation/README.md) · R | 그룹을 하나씩 제외해 검증한 뒤, 각 그룹에 같은 비중을 주자 B-스플라인과 3차 다항식의 평균제곱오차 차이가 **0.003588에서 0.000120**으로 줄었다. | 같은 예측을 두 방식으로 집계했다. 세 가지 속성으로 묶은 그룹이 실제 행정구역과 일치하는지는 알 수 없다. |
+| [01 · 비선형 회귀와 모형 순위 역전](extrapolation/README.md) · R | 추가 200회 분할에서 두 그룹을 함께 검증하면 **17회 모두 B-스플라인**, 따로 검증하면 **183회 모두 3차 다항식**이 앞섰다. | 같은 506행을 다시 나눴다. 세 가지 속성으로 묶은 그룹이 실제 행정구역과 일치하는지는 알 수 없다. |
 | [02 · 119 신고 음성의 역할 분류](speech/README.md) · Python | 별도 3,235통화에서 역할별 3초를 썼다. 원음 모형의 오분류율은 9.07%였지만 평가 음성만 필터링하자 **50.00%**로 뛰었다. 같은 필터를 적용해 다시 학습하면 **10.20%**였다. | 두 역할의 발화가 미리 구분된 조건이다. 특정 필터에 대한 반응만으로 장비의 영향을 분리할 수 없다. |
 | [03 · 대학 지원자 수와 정보 시점](college/README.md) · Python | 같은 해 합격·등록 인원을 빼면 20개 분할 모두 오차가 늘었다. 평균절대오차는 **650명에서 1,070명**, 평균 RMSE는 1,134명에서 1,820명으로 커졌다. | 원서 접수 전에 쓸 수 있는 정보를 가정해 6가지 조건을 비교했다. 변수별 공시일이 없어 실제 다음 연도의 예측력은 확인할 수 없다. |
 
@@ -35,6 +35,8 @@ python -m unittest discover -s tests -v
 
 ```sh
 Rscript --vanilla extrapolation/analysis.R
+Rscript --vanilla extrapolation/mechanism.R
+Rscript --vanilla extrapolation/nested.R
 ```
 
 ```sh
@@ -43,4 +45,4 @@ python -m pip install --no-deps ISLP==0.6.0
 python college/analysis.py
 ```
 
-그림은 공개 집계표와 Matplotlib 3.11.0으로 생성했다. [회귀곡선 그림](extrapolation/plot.py)은 `python extrapolation/plot.py`, [음성 비교 그림](speech/plot.py)은 `python speech/plot.py`로 다시 그릴 수 있다.
+그림은 공개 집계표와 Matplotlib 3.11.0으로 생성했다. [기초 분석](extrapolation/plot.py)은 `python extrapolation/plot.py`, [회귀곡선과 모형 선택](extrapolation/plot_study.py)은 `python extrapolation/plot_study.py`, [음성 비교](speech/plot.py)는 `python speech/plot.py`로 다시 그릴 수 있다.
