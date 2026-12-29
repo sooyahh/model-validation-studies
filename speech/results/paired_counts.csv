@@ -1,0 +1,10 @@
+reference,alternative,ref_errors,alt_0,alt_1,alt_2
+full_15s,full_3s,0,300,42,0
+full_15s,full_3s,1,19,35,4
+full_15s,full_3s,2,0,0,0
+full_3s,no_mean_3s,0,278,36,5
+full_3s,no_mean_3s,1,25,52,0
+full_3s,no_mean_3s,2,0,3,1
+full_15s,bands_15s,0,160,172,10
+full_15s,bands_15s,1,17,34,7
+full_15s,bands_15s,2,0,0,0

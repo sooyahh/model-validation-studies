@@ -1,0 +1,4 @@
+reference,alternative,calls,roles,ref_wrong,alt_wrong,ref_error_pct,alt_error_pct,delta_pp,lower_pp,upper_pp
+full_15s,full_3s,400,800,58,85,7.25,10.625,3.375,1.5,5.375
+full_3s,no_mean_3s,400,800,85,103,10.625,12.875,2.25,0.0,4.5
+full_15s,bands_15s,400,800,58,240,7.25,30.0,22.75,19.75,25.75
