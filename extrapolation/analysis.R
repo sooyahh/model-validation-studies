@@ -1,5 +1,5 @@
 #!/usr/bin/env Rscript
-# Repeated cross-validation of three fixed curves. No individual records are saved.
+# Repeated cross-validation of fixed curves. No individual records are saved.
 library(splines)
 
 script <- sub("^--file=", "", grep("^--file=", commandArgs(), value = TRUE))
@@ -29,7 +29,7 @@ make_folds <- function(id, seed, k = 10L) {
   folds
 }
 
-fit_curves <- function(train, test) {
+fit_pair <- function(train, test) {
   # Estimate knots from training rows only. Evaluate the same basis outside
   # the training range deliberately, recording the extreme point's error below.
   basis <- bs(train$dis, df = 5)
@@ -38,8 +38,7 @@ fit_curves <- function(train, test) {
   coefs <- lm.fit(cbind(1, basis), train$nox)$coefficients
   cbind(
     poly3 = predict(lm(nox ~ poly(dis, 3), data = train), test),
-    bs5 = drop(cbind(1, new_basis) %*% coefs),
-    poly9 = predict(lm(nox ~ poly(dis, 9), data = train), test)
+    bs5 = drop(cbind(1, new_basis) %*% coefs)
   )
 }
 
@@ -49,7 +48,10 @@ evaluate <- function(split, seed) {
   errors <- matrix(NA_real_, nrow(d), 3L)
   for (k in unique(folds)) {
     held <- folds == k
-    pred <- fit_curves(d[!held, ], d[held, ])
+    train <- d[!held, ]
+    test <- d[held, ]
+    pred <- cbind(fit_pair(train, test),
+                  poly9 = predict(lm(nox ~ poly(dis, 9), data = train), test))
     errors[held, ] <- (pred - d$nox[held])^2
   }
   stopifnot(all(is.finite(errors)))
@@ -99,3 +101,6 @@ save_table <- function(x, filename) {
 save_table(by_seed, "by_seed.csv")
 save_table(summary_table, "summary.csv")
 print(summary_table, row.names = FALSE)
+
+source(file.path(dirname(script), "diagnostics.R"))
+source(file.path(dirname(script), "placebo.R"))

@@ -1,0 +1,4 @@
+condition,roles,predicted_caller,wrong,mean_logit,cutoff,auc
+original,800,379,85,0.018626,0,0.956594
+filtered,800,0,400,-31.397494,0,0.844906
+filtered_recentered,800,353,177,-0.131509,-31.265985,0.844906

@@ -9,6 +9,9 @@ build/
 !speech/results/paired_counts.csv
 !speech/results/selection.csv
 !speech/results/comparisons.csv
+!speech/results/condition_scores.csv
+!speech/results/condition_pairs.csv
+!speech/results/score_shift.csv
 *.parquet
 *.xlsx
 *.wav

@@ -1,0 +1,13 @@
+cohort,condition,train_calls,test_calls,dispatcher_wrong,caller_wrong,wrong,error_pct
+at_least_3s,raw3,999,3235,250,337,587,9.072643
+at_least_3s,band3,999,3235,272,388,660,10.200927
+at_least_3s,level3,999,3235,260,339,599,9.258114
+at_least_3s,both3,999,3235,283,386,669,10.340031
+at_least_3s,test_only3,999,3235,0,3235,3235,50.0
+at_least_3s,band_to_raw3,999,3235,4,2955,2959,45.734158
+at_least_3s,mixed_raw3,999,3235,269,362,631,9.752705
+at_least_3s,mixed_band3,999,3235,313,403,716,11.066461
+at_least_15s,raw3,795,2616,212,292,504,9.633028
+at_least_15s,band3,795,2616,248,315,563,10.760703
+at_least_15s,raw15,795,2616,123,217,340,6.498471
+at_least_15s,band15,795,2616,149,227,376,7.186544

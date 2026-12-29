@@ -54,5 +54,40 @@ def plot():
     plt.close(fig)
 
 
+def error_gap():
+    with (HERE / "results/decomposition.csv").open(encoding="utf-8") as f:
+        data = {(r["role"], r["inside"]): float(r["delta_sse_bs5"]) for r in csv.DictReader(f)}
+    roles = ["largest", "same_fold", "other_folds"]
+    share = 100 * sum(v for (k, _), v in data.items() if k == "largest") / sum(data.values())
+    fig, axes = plt.subplots(1, 2, figsize=(12, 4.7))
+    fig.subplots_adjust(left=.225, right=.978, bottom=.215, top=.695, wspace=.21)
+    fig.text(.036, .882, f"One group accounts for {share:.1f}% of the net error gap",
+             size=20, weight="bold", color=INK)
+    fig.text(.036, .803, "B-spline minus cubic polynomial    /    Sum of squared errors over 20 grouped CV runs",
+             size=12, color=SLATE)
+    for ax, flag, title in zip(axes, ["TRUE", "FALSE"], ["Inside training range", "Outside training range"]):
+        ax.set(xlim=(-2, 23), ylim=(2.55, -.45), xticks=[0, 5, 10, 15, 20], yticks=[])
+        ax.set_title(title, loc="left", color=INK, weight="bold", pad=8, fontsize=13)
+        ax.spines[:].set_visible(False)
+        ax.tick_params(length=0, colors=SLATE, labelsize=10)
+        ax.grid(axis="x", lw=.8, color=RULE)
+        ax.set_axisbelow(True)
+        ax.axvline(0, color=INK, lw=1.0)
+        for y, role in enumerate(roles):
+            val = data[role, flag]
+            ax.barh(y, val, height=.41, color=RUST if val > 0 else TEAL)
+            ax.text(max(0, val) + .5, y, f"{val:+.2f}", va="center", size=11,
+                    weight="bold" if y == 0 else "normal", color=INK)
+    for y, label in enumerate(["Largest group (132)", "Others in its fold", "All other folds"]):
+        axes[0].text(-.04, y, label, transform=axes[0].get_yaxis_transform(),
+                     color=INK, size=12, weight="bold" if y == 0 else "normal",
+                     ha="right", va="center")
+    fig.text(.036, .054, "Positive values favor the polynomial. Each observation is counted once per run.",
+             color=SLATE, size=11)
+    fig.savefig(HERE / "error-gap.png", facecolor="white", dpi=145)
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     plot()
+    error_gap()

@@ -1,5 +1,6 @@
-"""Compare model differences with split variability in the ISLP College data."""
+"""Check model, split and predictor availability effects in the ISLP College data."""
 
+import argparse
 import warnings
 from pathlib import Path
 
@@ -17,6 +18,7 @@ from sklearn.preprocessing import StandardScaler
 
 RESULTS = Path(__file__).resolve().parent / "results"
 LOWER_GRID = np.logspace(-6, -2, 41)[:-1]  # 0.01 is already in the original grid.
+SEEDS = range(1, 21)
 
 
 def load_college():
@@ -25,7 +27,11 @@ def load_college():
         raise ValueError("Unexpected College data dimensions or missing values")
     y = data.pop("Apps").to_numpy(dtype=float)
     data["Private"] = (data["Private"] == "Yes").astype(int)
-    return data.to_numpy(dtype=float), y
+    return data.astype(float), y
+
+
+def holdout_indices(n, seed):
+    return train_test_split(np.arange(n), test_size=0.3, random_state=seed)
 
 
 def models(n_features):
@@ -51,7 +57,7 @@ def errors(estimator, train_x, train_y, test_x, test_y):
 
 
 def evaluate(x, y, seed):
-    train, test = train_test_split(np.arange(len(y)), test_size=0.3, random_state=seed)
+    train, test = holdout_indices(len(y), seed)
     cv = KFold(n_splits=10, shuffle=True, random_state=seed)
     # Cache transformations shared by all candidates, always fitted within each fold.
     folds = [scaled_split(x, y, train[a], train[b]) for a, b in cv.split(train)]
@@ -89,16 +95,54 @@ def summarize(results):
     }).reindex(results["model"].unique())
 
 
-def main():
-    warnings.filterwarnings("error", category=ConvergenceWarning)
-    x, y = load_college()
+def availability(data, y):
+    """Refit OLS on nested predictor sets with exactly the original holdouts."""
+    no_counts = data.drop(columns=["Accept", "Enroll"])
+    no_class = no_counts.drop(columns=["Top10perc", "Top25perc"])
+    no_size = no_class.drop(columns=["F.Undergrad", "P.Undergrad", "S.F.Ratio"])
+    scenarios = {
+        "full": data,
+        "no_counts": no_counts,
+        "no_entering_class": no_class,
+        "no_enrollment_size": no_size,
+        "type_and_fees": data[["Private", "Outstate", "Room.Board"]],
+        "type_only": data[["Private"]],
+    }
     rows = []
-    for seed in range(1, 21):
+    for seed in SEEDS:
+        train, test = holdout_indices(len(y), seed)
+        for name, frame in scenarios.items():
+            split = scaled_split(frame.to_numpy(), y, train, test)
+            squared = errors(LinearRegression(), *split)
+            rows.append({
+                "seed": seed, "scenario": name, "n_features": frame.shape[1],
+                "n_train": len(train), "n_test": len(test),
+                "mae": np.sqrt(squared).mean(), "rmse": np.sqrt(squared.mean()),
+            })
+    return pd.DataFrame(rows)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--availability-only", action="store_true",
+                        help="Skip the five-model comparison and run the OLS sensitivity check.")
+    args = parser.parse_args()
+    warnings.filterwarnings("error", category=ConvergenceWarning)
+    data, y = load_college()
+    RESULTS.mkdir(exist_ok=True)
+    timing = availability(data, y)
+    timing.to_csv(RESULTS / "availability.csv", index=False, float_format="%.6f", lineterminator="\n")
+    print(timing.groupby("scenario", sort=False)[["mae", "rmse"]].mean().round(3).to_string())
+    if args.availability_only:
+        return
+
+    x = data.to_numpy()
+    rows = []
+    for seed in SEEDS:
         rows.extend(evaluate(x, y, seed))
         print(f"Split {seed}/20", flush=True)
     results = pd.DataFrame(rows)
     summary = summarize(results)
-    RESULTS.mkdir(exist_ok=True)
     results.to_csv(RESULTS / "splits.csv", index=False, float_format="%.12g", lineterminator="\n")
     summary.to_csv(RESULTS / "summary.csv", float_format="%.6f", lineterminator="\n")
     print(summary.round(3).to_string())
