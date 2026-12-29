@@ -1,0 +1,5 @@
+system,subset,calls,reference,missed,confusion,threshold_wrong,relative_wrong,joint_eligible,relative_joint_correct,multi_both,improved,tied,worsened
+neural,changed,83,35309200,8727560,4667448,22128461,16746633,82,60,64,57,0,26
+neural,unchanged,317,134255872,30992655,9777677,41736782,41736782,316,306,285,0,317,0
+acoustic,changed,225,94324656,7770544,33584720,45576480,48543904,225,121,171,84,0,141
+acoustic,unchanged,175,75240416,5604328,21988952,31928216,31928216,174,118,129,0,175,0

@@ -24,6 +24,13 @@ build/
 !speech/results/pair_check.csv
 !speech/results/pair_deltas.csv
 !speech/results/padding_effect.csv
+!speech/results/diar_quality.csv
+!speech/results/diar_scores.csv
+!speech/results/diar_intervals.csv
+!speech/results/diar_reference.csv
+!speech/results/diar_changes.csv
+!speech/results/diar_controls.csv
+*.onnx
 *.parquet
 *.xlsx
 *.wav

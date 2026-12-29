@@ -1,0 +1,17 @@
+system,stratum,calls,scored_calls,reference_rule,alternative_rule,metric,delta_pp,lower_pp,upper_pp,draws,seed
+neural,all,400,400,threshold,relative,micro,-3.17390129,-4.66257925,-1.75444199,10000,1192026
+neural,all,400,400,threshold,relative,macro,-2.89377335,-4.28810374,-1.53462019,10000,1192026
+neural,complete,378,378,threshold,relative,micro,-3.40755185,-4.9984187,-1.9092101,10000,1192026
+neural,complete,378,378,threshold,relative,macro,-3.24159424,-4.69411486,-1.8259201,10000,1192026
+neural,good,265,265,threshold,relative,micro,-3.5712356,-5.60121836,-1.69426148,10000,1192026
+neural,good,265,265,threshold,relative,macro,-3.34348376,-5.22013571,-1.49150213,10000,1192026
+neural,poor,135,135,threshold,relative,micro,-2.40370765,-4.55381145,-0.38146128,10000,1192026
+neural,poor,135,135,threshold,relative,macro,-2.01100847,-3.89721898,-0.20609095,10000,1192026
+acoustic,all,400,400,threshold,relative,micro,1.75002078,0.46108411,3.01402991,10000,1192026
+acoustic,all,400,400,threshold,relative,macro,2.21332051,0.93331968,3.48807828,10000,1192026
+acoustic,complete,389,389,threshold,relative,micro,1.67717811,0.359796,2.94728824,10000,1192026
+acoustic,complete,389,389,threshold,relative,macro,2.08609859,0.75095924,3.37054024,10000,1192026
+acoustic,good,39,39,threshold,relative,micro,-3.12133131,-7.45946213,0.86753221,10000,1192026
+acoustic,good,39,39,threshold,relative,macro,-4.09312624,-10.27099612,1.89554734,10000,1192026
+acoustic,poor,361,361,threshold,relative,micro,2.30647275,0.99179358,3.62843593,10000,1192026
+acoustic,poor,361,361,threshold,relative,macro,2.89462639,1.63652393,4.14832166,10000,1192026
